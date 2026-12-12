@@ -13,7 +13,8 @@ const LINKS = [
   { to: '/compras', label: 'Compras' },
   { to: '/aromas', label: 'Aromas' },
   { to: '/proveedores', label: 'Proveedores' },
-  { to: '/configuracion', label: 'Gastos fijos y precios' }
+  { to: '/configuracion', label: 'Gastos fijos y precios' },
+  { to: '/cuenta', label: 'Cambiar contraseña' }
 ];
 
 export default function Layout() {

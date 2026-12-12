@@ -14,6 +14,7 @@ import Recipes from './pages/Recipes';
 import Stock from './pages/Stock';
 import SimpleCrud from './components/SimpleCrud';
 import PackagingPage from './pages/PackagingPage';
+import Account from './pages/Account';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
@@ -60,6 +61,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
             }
           />
           <Route path="configuracion" element={<Settings />} />
+          <Route path="cuenta" element={<Account />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

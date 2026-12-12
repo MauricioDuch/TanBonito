@@ -59,6 +59,37 @@ router.get('/me', requireAuth, (req, res) => {
   res.json({ username: req.session.username });
 });
 
+const MIN_PASSWORD_LENGTH = 8;
+
+// Cambio de contraseña desde la app: pide la actual y comparte el límite de intentos del login
+router.post('/password', requireAuth, asyncHandler(async (req, res) => {
+  const { current, next } = req.body ?? {};
+  if (typeof current !== 'string' || typeof next !== 'string' || !current || !next) {
+    return res.status(400).json({ error: 'Completá la contraseña actual y la nueva' });
+  }
+  if (next.length < MIN_PASSWORD_LENGTH) {
+    return res.status(400).json({ error: `La nueva contraseña tiene que tener al menos ${MIN_PASSWORD_LENGTH} caracteres` });
+  }
+  if (next === current) {
+    return res.status(400).json({ error: 'La nueva contraseña tiene que ser distinta de la actual' });
+  }
+
+  const key = `user:${String(req.session.username).toLowerCase()}`;
+  if (isBlocked(key)) {
+    return res.status(429).json({ error: 'Demasiados intentos. Probá de nuevo en 15 minutos.' });
+  }
+
+  const [user] = await query<any[]>('SELECT id, password_hash FROM users WHERE id = ?', [req.session.userId]);
+  if (!user || !(await bcrypt.compare(current, user.password_hash))) {
+    fail(key);
+    return res.status(400).json({ error: 'La contraseña actual no es correcta' });
+  }
+
+  attempts.delete(key);
+  await query('UPDATE users SET password_hash = ? WHERE id = ?', [await bcrypt.hash(next, 10), user.id]);
+  res.json({ ok: true });
+}));
+
 // Crea el usuario inicial desde ADMIN_USER/ADMIN_PASSWORD si todavía no hay ninguno
 export const ensureAdminUser = async () => {
   const [{ total }] = await query<any[]>('SELECT COUNT(*) AS total FROM users');
